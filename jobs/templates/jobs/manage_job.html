@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Job: {{ job.title }} - StudentConnect{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+
+    <div class="mb-6 flex justify-between items-center bg-white p-6 rounded-lg shadow-sm">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">{{ job.title }}</h2>
+            <p class="text-sm text-gray-500 mt-1">Status: <span class="font-semibold">{{ job.get_status_display
+                    }}</span></p>
+        </div>
+
+        {% if job.status == 'IN_PROGRESS' %}
+        <form action="{% url 'jobs:complete_job' job.id %}" method="POST">
+            {% csrf_token %}
+            <button type="submit"
+                class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-6 rounded-md shadow-sm transition">
+                Mark Job as Completed
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Applications List -->
+    <h3 class="text-xl font-bold text-gray-900 mb-4">Applicants ({{ applications.count }})</h3>
+    <div class="space-y-4">
+        {% for app in applications %}
+        <div
+            class="bg-white overflow-hidden shadow rounded-lg px-4 py-5 sm:p-6 border-l-4 
+            {% if app.status == 'ACCEPTED' %}border-green-500{% elif app.status == 'REJECTED' %}border-red-500{% else %}border-blue-500{% endif %}">
+            <div class="md:flex md:items-center md:justify-between">
+                <div>
+                    <h4 class="text-lg font-medium text-gray-900">
+                        {{ app.student.first_name }} {{ app.student.last_name }}
+                        <span class="ml-2 text-sm text-gray-500 bg-gray-100 rounded-full px-2 py-0.5">⭐ {{
+                            app.student.student_profile.trust_score }}</span>
+                    </h4>
+                    <p class="mt-2 text-sm text-gray-600 bg-gray-50 p-3 rounded italic">"{{ app.message }}"</p>
+                </div>
+
+                <div class="mt-4 md:mt-0 flex flex-col space-y-2 text-right">
+                    <span class="inline-flex justify-center items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                        {% if app.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                        {% elif app.status == 'ACCEPTED' %}bg-green-100 text-green-800
+                        {% else %}bg-red-100 text-red-800{% endif %}">
+                        {{ app.get_status_display }}
+                    </span>
+
+                    {% if job.status == 'OPEN' and app.status == 'PENDING' %}
+                    <form action="{% url 'jobs:manage_job' job.id %}" method="POST" class="flex space-x-2 mt-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="application_id" value="{{ app.id }}">
+                        <button type="submit" name="action" value="accept"
+                            class="bg-blue-600 hover:bg-blue-700 text-white text-xs py-1 px-3 rounded shadow-sm">Accept</button>
+                        <button type="submit" name="action" value="reject"
+                            class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs py-1 px-3 rounded shadow-sm">Reject</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="bg-white px-4 py-8 text-center sm:rounded-lg shadow">
+            <p class="text-gray-500 text-lg">No one has applied for this job yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Jobs - StudentConnect{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="md:flex md:items-center md:justify-between mb-8">
+        <div class="flex-1 min-w-0">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                Available Microjobs
+            </h2>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {% for job in jobs %}
+        <div class="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition">
+            <div class="px-4 py-5 sm:p-6">
+                <div class="flex justify-between items-start">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 hover:text-blue-600 transition">
+                        <a href="{% url 'jobs:job_detail' job.id %}">{{ job.title }}</a>
+                    </h3>
+                    <span
+                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        ${{ job.budget }}
+                    </span>
+                </div>
+                <div class="mt-2 text-sm text-gray-500">
+                    <p class="mb-2 line-clamp-2">{{ job.description }}</p>
+                    <div class="flex items-center mt-3 text-xs">
+                        <svg class="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
+                            </path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        {{ job.location }}
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-4 sm:px-6">
+                <div class="text-sm border-t border-gray-100 pt-3 flex justify-between items-center">
+                    <span class="text-gray-500">Posted by {{ job.client.first_name }}</span>
+                    <a href="{% url 'jobs:job_detail' job.id %}"
+                        class="text-blue-600 hover:text-blue-900 font-medium text-sm">View Details &rarr;</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-fulltext-center py-10">
+            <p class="text-gray-500 text-lg">No jobs are currently available. Check back soon!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

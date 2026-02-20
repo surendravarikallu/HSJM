@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply for {{ job.title }} - StudentConnect{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+    <div class="bg-white shadow sm:rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
+                Apply for: {{ job.title }}
+            </h3>
+            <div class="mt-2 max-w-xl text-sm text-gray-500">
+                <p>Send a message to the client explaining why you are the best fit for this microjob.</p>
+            </div>
+            <form class="mt-5 space-y-6" method="POST">
+                {% csrf_token %}
+                <div>
+                    <label for="message" class="block text-sm font-medium text-gray-700">Application Message</label>
+                    <div class="mt-1">
+                        <textarea id="message" name="message" rows="5"
+                            class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md p-2 border"
+                            placeholder="I have 2 years of experience with exactly this..."></textarea>
+                    </div>
+                </div>
+                <div class="pt-5 flex justify-end">
+                    <a href="{% url 'jobs:job_detail' job.id %}"
+                        class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                        class="ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                        Submit Application
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

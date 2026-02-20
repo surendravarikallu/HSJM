@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Register {{ role }} - StudentConnect{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
+    <!-- Background Decorators -->
+    <div class="absolute inset-0 z-0">
+        <div
+            class="absolute w-96 h-96 bg-indigo-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob top-0 right-0">
+        </div>
+        <div
+            class="absolute w-96 h-96 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000 bottom-0 left-20">
+        </div>
+    </div>
+
+    <div class="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
+        <div class="flex justify-center">
+            <div
+                class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-lg transform hover:scale-105 transition-all duration-300">
+                {% if role == 'STUDENT' %}
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z">
+                    </path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z">
+                    </path>
+                </svg>
+                {% else %}
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                    </path>
+                </svg>
+                {% endif %}
+            </div>
+        </div>
+        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900 tracking-tight">
+            Join as a {{ role|title }}
+        </h2>
+        <p class="mt-2 text-center text-sm text-gray-600">
+            Already have an account?
+            <a href="{% url 'users:login' %}"
+                class="font-medium text-indigo-600 hover:text-indigo-500 transition-colors">Sign in here</a>
+        </p>
+    </div>
+
+    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
+        <div class="bg-white/80 backdrop-blur-xl py-8 px-4 shadow-2xl sm:rounded-2xl sm:px-10 border border-white/40">
+            <form class="space-y-6" method="POST">
+                {% csrf_token %}
+
+                <div class="space-y-4">
+                    {% for field in form %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                            {{ field.label }}
+                        </label>
+                        <div class="mt-1 relative rounded-md shadow-sm">
+                            <input type="{{ field.field.widget.input_type|default:'text' }}"
+                                name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+                                class="appearance-none block w-full px-4 py-3 border {% if field.errors %}border-red-300{% else %}border-gray-300{% endif %} rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-all duration-200 bg-white/50 focus:bg-white"
+                                placeholder="{{ field.label }}" {% if field.field.required %}required{% endif %}>
+                        </div>
+                        {% if field.errors %}
+                        <p class="mt-2 text-sm text-red-600 animate-fade-in-up" id="{{ field.id_for_label }}-error">{{
+                            field.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="flex items-center">
+                    <input id="terms" name="terms" type="checkbox" required
+                        class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded cursor-pointer">
+                    <label for="terms" class="ml-2 block text-sm text-gray-700 cursor-pointer">
+                        I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-500">Terms</a> and <a
+                            href="#" class="text-indigo-600 hover:text-indigo-500">Privacy Policy</a>
+                    </label>
+                </div>
+
+                <div>
+                    <button type="submit"
+                        class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transform transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+                        Create account
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Trust badge under form -->
+        <div class="mt-8 flex items-center justify-center space-x-2 text-gray-500">
+            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                </path>
+            </svg>
+            <span class="text-sm font-medium">Securely encrypted data</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

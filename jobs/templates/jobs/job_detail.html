@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} - StudentConnect{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
+        <div class="px-4 py-5 sm:px-6 flex justify-between items-start">
+            <div>
+                <h3 class="text-xl leading-6 font-bold text-gray-900">
+                    {{ job.title }}
+                </h3>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                    Posted on {{ job.created_at|date:"M d, Y" }}
+                </p>
+            </div>
+            <span
+                class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                ${{ job.budget }}
+            </span>
+        </div>
+        <div class="border-t border-gray-200 px-4 py-5 sm:p-0">
+            <dl class="sm:divide-y sm:divide-gray-200">
+                <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Job Description</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 whitespace-pre-wrap">{{ job.description
+                        }}</dd>
+                </div>
+                <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 bg-gray-50">
+                    <dt class="text-sm font-medium text-gray-500">Location</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ job.location }}</dd>
+                </div>
+                <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Client</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ job.client.first_name }} {{
+                        job.client.last_name }}</dd>
+                </div>
+                <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 bg-gray-50">
+                    <dt class="text-sm font-medium text-gray-500">Status</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ job.get_status_display }}</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div
+            class="p-4 mb-2 rounded {{ message.tags }} {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="flex justify-between items-center">
+        <a href="{% url 'jobs:browse_jobs' %}" class="text-blue-600 hover:text-blue-900 font-medium">&larr; Back to
+            Jobs</a>
+
+        {% if user.is_authenticated and user.role == 'STUDENT' %}
+        {% if has_applied %}
+        <button disabled class="bg-gray-400 text-white font-medium py-2 px-6 rounded-md shadow-sm cursor-not-allowed">
+            Already Applied
+        </button>
+        {% elif job.status == 'OPEN' %}
+        <a href="{% url 'jobs:apply_job' job.id %}"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-md shadow-sm transition">
+            Apply Now
+        </a>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
