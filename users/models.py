@@ -20,6 +20,7 @@ class StudentProfile(models.Model):
     is_verified = models.BooleanField(default=False)
     skills = models.TextField(blank=True, help_text="Comma separated skills")
     portfolio_url = models.URLField(blank=True, null=True)
+    resume = models.FileField(upload_to='resumes/', blank=True, null=True, help_text="Upload your resume (PDF/DOCX)")
     bio = models.TextField(blank=True, null=True)
     trust_score = models.DecimalField(max_digits=3, decimal_places=2, default=0.00)
 

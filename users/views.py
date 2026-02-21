@@ -88,23 +88,40 @@ def dashboard(request):
         }
         return render(request, 'users/admin_dashboard.html', context)
 
+from django.shortcuts import render, redirect
+from .forms import UserEditForm, StudentProfileEditForm, ClientProfileEditForm
+
 @login_required
 def edit_profile(request):
     if request.user.role == 'STUDENT':
         profile = request.user.student_profile
+        user_form = UserEditForm(instance=request.user)
+        profile_form = StudentProfileEditForm(instance=profile)
+        
         if request.method == 'POST':
-            profile.skills = request.POST.get('skills', '')
-            profile.portfolio_url = request.POST.get('portfolio_url', '')
-            profile.bio = request.POST.get('bio', '')
-            profile.save()
-            return redirect('users:dashboard')
+            user_form = UserEditForm(request.POST, instance=request.user)
+            profile_form = StudentProfileEditForm(request.POST, request.FILES, instance=profile)
+            if user_form.is_valid() and profile_form.is_valid():
+                user_form.save()
+                profile_form.save()
+                return redirect('users:dashboard')
+
     elif request.user.role == 'CLIENT':
         profile = request.user.client_profile
+        user_form = UserEditForm(instance=request.user)
+        profile_form = ClientProfileEditForm(instance=profile)
+        
         if request.method == 'POST':
-            profile.company_name = request.POST.get('company_name', '')
-            profile.phone_number = request.POST.get('phone_number', '')
-            profile.save()
-            return redirect('users:dashboard')
-            
-    return render(request, 'users/edit_profile.html')
+            user_form = UserEditForm(request.POST, instance=request.user)
+            profile_form = ClientProfileEditForm(request.POST, instance=profile)
+            if user_form.is_valid() and profile_form.is_valid():
+                user_form.save()
+                profile_form.save()
+                return redirect('users:dashboard')
+
+    context = {
+        'user_form': user_form,
+        'profile_form': profile_form
+    }
+    return render(request, 'users/edit_profile.html', context)
 

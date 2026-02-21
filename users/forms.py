@@ -41,3 +41,23 @@ class ClientRegistrationForm(UserCreationForm):
         user.client_profile.company_name = self.cleaned_data.get('company_name')
         user.client_profile.save()
         return user
+
+
+class UserEditForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ('username', 'first_name', 'last_name', 'email')
+
+class StudentProfileEditForm(forms.ModelForm):
+    class Meta:
+        model = StudentProfile
+        fields = ('skills', 'portfolio_url', 'resume', 'bio')
+        widgets = {
+            'skills': forms.TextInput(attrs={'placeholder': 'e.g., Python, Graphic Design'}),
+            'bio': forms.Textarea(attrs={'rows': 4}),
+        }
+
+class ClientProfileEditForm(forms.ModelForm):
+    class Meta:
+        model = ClientProfile
+        fields = ('company_name', 'phone_number')
